@@ -60,7 +60,7 @@
         </div>
         <div id="local-and-neighbor-devices">
             <hr>
-            <div hx-get="u-local-and-neighbor-devices" hx-trigger="every 60s [document.visibilityState === 'visible']">
+            <div id="u-local-and-neighbor-devices" hx-get="u-local-and-neighbor-devices" xhx-trigger="every 60s [document.visibilityState === 'visible']">
             {{_R("local-and-neighbor-devices")}}
             </div>
         </div>

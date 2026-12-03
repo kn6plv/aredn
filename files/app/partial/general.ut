@@ -44,7 +44,7 @@
     </div>
     {% } %}
 </div>
-<div id="health" hx-get="u-health" hx-trigger="every 30s [document.visibilityState === 'visible']">
+<div id="health" hx-get="u-health" xhx-trigger="every 30s [document.visibilityState === 'visible']">
 {{_R("health")}}
 </div>
 {{_R("firmware")}}

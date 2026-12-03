@@ -219,7 +219,7 @@ function main()
 
     updateConfig();
 
-    map(devices, device => {
+    for (let device in devices) {
         // We dont know any distances yet
         device.lastDistance = -1;
         device.lastReadDistance = -1;
@@ -246,7 +246,7 @@ function main()
         iwSet(device, `retry short ${default_short_retries} long ${default_long_retries}`);
         // Setup mac filters
         updateMacList(device, {});
-    });
+    }
 
     // Main loop
     function tick()
@@ -820,6 +820,9 @@ function main()
 
             // Last time we ran
             previousnow = now;
+
+            // Notify anyone interested
+            bus.event("aredn.manager.lqm", { updated: true });
 
             // Done until the next iteration
             return waitForTicks(refresh ? 1 : 30, tick);

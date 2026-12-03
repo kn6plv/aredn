@@ -71,7 +71,7 @@
 <body class="{{auth.isAdmin ? "authenticated" : ""}} {{request.mobile ? "mobile" : ""}}" hx-indicator:inherited="body">
     <dialog id="ctrl-modal" onclose="event.target.innerHTML = ''">{{request.dialog ? _R(request.dialog) : ""}}</dialog>
     {% if (!request.mobile) { %}
-    <div id="all">
+    <div id="all" hx-ws:connect="ws://{{configuration.getName()}}.local.mesh:81/">
         <div id="nav">
             {{_R("nav")}}
         </div>

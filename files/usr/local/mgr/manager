@@ -66,6 +66,8 @@ for (;;) {
 }
 dir.close();
 
+const bus = ubus.connect();
+
 fs.mkdir(restarters);
 map(fs.lsdir(restarters), n => fs.unlink(`${restarters}${n}`));
 
@@ -77,6 +79,7 @@ function fn(task) {
             case "I":
             case "I2":
                 log.syslog(log.LOG_NOTICE, task.state == "I" ? "Starting task" : "Restarting task");
+                bus.event("aredn.manager", { task: task.name, state: task.state == "I" ? "start" : "restart" });
                 task.state = "R";
                 task.ctx = {
                     log: log,
@@ -84,7 +87,7 @@ function fn(task) {
                     uci: uci,
                     socket: socket,
                     math: math,
-                    ubus: ubus,
+                    bus: bus,
                     nl80211: nl80211,
                     rtnl: rtnl,
                     struct: struct,
@@ -110,6 +113,7 @@ function fn(task) {
                         task.ctx = null;
                         task.run = null;
                         task.shutdown = null;
+                        bus.event("aredn.manager", { task: task.name, state: "stop" });
                         return null;
                     },
                     onShutdown: function(fn) {
@@ -122,6 +126,9 @@ function fn(task) {
                     task.run = call(fn, task.ctx, task.ctx);
                     if (!task.run && task.ctx) {
                         task.ctx.exitApp();
+                    }
+                    else {
+                        bus.event("aredn.manager", { task: task.name, state: "running" });
                     }
                 }
                 catch (e) {
