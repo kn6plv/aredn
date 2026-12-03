@@ -360,7 +360,7 @@ body.authenticated .ctrl:hover
     content: "Custom";
 }
 
-#health
+#u-health
 {
     padding: 20px 0;
     font-size: calc(var(--font-base-size) - 2px);

@@ -32,19 +32,16 @@
  * version
  */
 
+import * as config from "/app/config.uc";
 import * as fs from "fs";
 import * as socket from "socket";
 import * as struct from "struct";
-import * as digest from "digest";
-import * as ubus from 'ubus';
+import * as uci from "uci";
 import * as uloop from 'uloop';
+import * as digest from "digest";
 
 function DEBUG0() {}
 function DEBUG1() {}
-
-const AUTH = false;
-
-uloop.init();
 
 const PORT = 81;
 
@@ -62,14 +59,15 @@ const OP_PONG = 10;
 const FIN = 128;
 
 let s = null;
-let b = null;
 const allhandles = [];
 const states = {};
 let clientid = 1;
 let timer = null;
 const dispatchq = [];
 
-global.srv = {};
+global.srv = {
+    config: config
+};
 
 function close(handle)
 {
@@ -184,7 +182,7 @@ function encodeHeader(msg)
 
 function auth(headers)
 {
-    if (!AUTH) {
+    if (!config.authenable) {
         return true;
     }
     for (let i = 0; i < length(headers); i++) {
@@ -374,8 +372,7 @@ function setup()
     });
 
     // Setup ubus connection to accept requests
-    b = ubus.connect();
-    b.publish("aredn.ui", {
+    bus.publish("aredn.ui", {
         send: {
             args: { msg: '' },
             call: function(req) {
@@ -384,15 +381,26 @@ function setup()
             }
         }
     });
-    srv.bus = b;
+    srv.bus = bus;
 
     // Make sure everyone can send.
     srv.send = (msg, to) => {
         send(to, sprintf("%J", msg));
     };
+    const contenthashes = {};
+    srv.sendcontent = (target, content) => {
+        const hash = digest.sha1(content);
+        if (hash !== contenthashes[target]) {
+            contenthashes[target] = hash;
+            send(null, sprintf("%J", {
+                target: target,
+                content: content
+            }));
+        }
+    };
 
     // Load services
-    for (let srv in sort(fs.glob("/app/srv/*.uc"))) {
+    for (let srv in sort(fs.glob("/usr/local/mgr/srv/*.uc"))) {
         const process = loadfile(srv, { raw_mode: true })();
         if (type(process) === "function") {
             push(dispatchq, process);
@@ -402,11 +410,4 @@ function setup()
 
 setup();
 
-// Terminate when parent closes.
-uloop.handle(fs.stdin, _ => {
-    if (!length(fs.stdin.read(8))) {
-        exit(0);
-    }
-}, uloop.ULOOP_READ);
-
-uloop.run();
+return waitForTicks();

@@ -33,6 +33,10 @@
  */
 %}
 {% if (auth.isAdmin) { %}
+<div id="u-internal-services">
 {{_R("internal-services" )}}
+</div>
 {% } %}
+<div id="u-local-services">
 {{_R("local-services")}}
+</div>

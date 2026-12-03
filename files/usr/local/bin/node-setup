@@ -34,6 +34,7 @@
 
 import * as fs from "fs";
 import * as uci from "uci";
+import * as ubus from "ubus";
 import * as hardware from "aredn.hardware";
 import * as network from "aredn.network";
 import * as services from "aredn.services";
@@ -1264,7 +1265,11 @@ const restarters = {
         "aredn.@wan[0].monitor2": "wan_monitor",
         "aredn.@babel[0].protocol_buffer_size": "babel",
         "aredn.@babel[0].lan_radio": "babel",
-        "aredn.@downloads[0].packages_default": "reboot"
+        "aredn.@downloads[0].packages_default": "reboot",
+        "aredn.@location[0].lat": "ubus-only",
+        "aredn.@location[0].lon": "ubus-only",
+        "aredn.@location[0].azimuth": "ubus-only",
+        "aredn.@location[0].antenna": "ubus-only"
     },
     "babel": "babel",
     "dhcp": "dnsmasq",
@@ -1338,6 +1343,9 @@ for (let file in restarters) {
     }
 }
 
+const bus = ubus.connect();
+const uchanges = {};
+
 // Get the new config files
 const nfiles = {};
 map(fs.lsdir("/tmp/new_config"), file => nfiles[file] = true);
@@ -1357,6 +1365,7 @@ const oc = uci.cursor();
 for (let file in nfiles) {
     const ffile = `/tmp/new_config/${file}`;
     if (filecopy(ffile, `/etc/config/${file}`)) {
+        uchanges[file] = true;
         let r = restarters[file];
         if (!r) {
             r = { "any": "reboot" };
@@ -1367,10 +1376,13 @@ for (let file in nfiles) {
         for (let p in r) {
             const p3 = split(p, ".");
             if (p === "any" || sprintf("%J", specials[p]) != sprintf("%J", oc.get(p3[0], p3[1], p3[2]))) {
+                uchanges[p] = true;
                 const c = r[p];
                 switch (type(c)) {
                     case "string":
-                        changes[c] = true;
+                        if (c !== "ubus-only") {
+                            changes[c] = true;
+                        }
                         break;
                     case "array":
                         map(c, k => changes[k] = true);
@@ -1399,6 +1411,13 @@ for (let k in changes) {
     if (changes[k]) {
         fs.mkdir("/tmp/reboot-required");
         fs.writefile(`/tmp/reboot-required/${k}`, `${changes[k]}`);
+    }
+}
+
+// Send change events
+for (let change in uchanges) {
+    if (change !== "any") {
+        bus.event("aredn.configuration", { change: change });
     }
 }
 

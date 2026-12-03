@@ -52,15 +52,19 @@
             </div>
         {% } %}
         </div>
-        <div id="services" hx-get="u-services" hx-trigger="every 120s [document.visibilityState === 'visible']">
+        <div id="services">
             {% if (auth.isAdmin) { %}
-            {{_R("internal-services" )}}
+            <div id="u-internal-services">
+                {{_R("internal-services" )}}
+            </div>
             {% } %}
-            {{_R("local-services")}}
+            <div id="u-local-services">
+                {{_R("local-services")}}
+            </div>
         </div>
         <div id="local-and-neighbor-devices">
             <hr>
-            <div id="u-local-and-neighbor-devices" hx-get="u-local-and-neighbor-devices" xhx-trigger="every 60s [document.visibilityState === 'visible']">
+            <div id="u-local-and-neighbor-devices">
             {{_R("local-and-neighbor-devices")}}
             </div>
         </div>
@@ -72,13 +76,13 @@
         </div>
         <div id="mesh-summary">
             <hr>
-            <div hx-get="u-mesh-summary" hx-trigger="every 120s [document.visibilityState === 'visible']">
+            <div id="u-mesh-summary">
             {{_R("mesh-summary")}}
             </div>
         </div>
         <div id="dhcp">
             <hr>
-            <div hx-get="u-dhcp" hx-trigger="every 120s [document.visibilityState === 'visible']">
+            <div id="u-dhcp">
             {{_R("dhcp")}}
             </div>
         </div>
@@ -90,7 +94,7 @@
         {% } %}
         <div id="tunnels">
             <hr>
-            <div hx-get="u-tunnels" hx-trigger="every 120s [document.visibilityState === 'visible']">
+            <div id="u-tunnels">
             {{_R("tunnels")}}
             </div>
         </div>
