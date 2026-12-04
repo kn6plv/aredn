@@ -1,6 +1,6 @@
-import * as fs from "fs";
-import * as uci from "uci";
-import * as uloop from "uloop";
+const fs = this.fs;
+const uci = this.uci;
+const uloop = this.uloop;
 
 const REFRESH = 120 * 1000;
 

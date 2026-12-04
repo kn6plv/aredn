@@ -50,6 +50,9 @@ import * as radios from "aredn.radios";
 import * as network from "aredn.network";
 import * as lqm from "aredn.lqm";
 import * as services from "aredn.services";
+import * as units from "aredn.units";
+import * as messages from "aredn.messages";
+import * as mesh from "aredn.mesh";
 
 const root = "/usr/local/mgr/";
 const restarters = "/tmp/mgr/";
@@ -88,6 +91,7 @@ function fn(task) {
                     uci: uci,
                     socket: socket,
                     math: math,
+                    ubus: ubus,
                     bus: bus,
                     uloop: uloop,
                     nl80211: nl80211,
@@ -101,6 +105,9 @@ function fn(task) {
                     network: network,
                     lqm: lqm,
                     services: services,
+                    units: units,
+                    messages: messages,
+                    mesh: mesh,
                     waitForTicks: function(ticks, next) {
                         if (ticks === null) {
                             task.task.cancel();

@@ -1,11 +1,9 @@
-import * as uloop from "uloop";
-import * as fs from "fs";
-import * as uci from "uci";
-
-const health = loadfile(`${srv.config.application}/partial/health.ut`, { raw_mode: false });
+const fs = this.fs;
+const uci = this.uci;
 
 let timer;
 timer = uloop.timer(0, _ => {
+    const health = loadfile(`${srv.config.application}/partial/health.ut`, { raw_mode: false });
     srv.sendcontent("#u-health", render(call, health, null, {
         fs: fs,
         uci: uci.cursor()

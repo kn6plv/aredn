@@ -1,8 +1,6 @@
-import * as fs from "fs";
-import * as uci from "uci";
-import * as messages from "aredn.messages";
-
-const messages = loadfile(`${srv.config.application}/partial/messages.ut`, { raw_mode: false });
+const fs = this.fs;
+const uci = this.uci;
+const messages = this.messages;
 
 function update()
 {
@@ -10,9 +8,10 @@ function update()
         msgs: messages.getMessages(),
         todos: messages.getToDos(),
         alerts: messages.getAlerts()
-    }
+    };
     if (length(inner.msgs) || length(inner.todos) || length(inner.alerts)) {
-        srv.sendcontent("#u-messages", render(call, messages, null, {
+        const msgs = loadfile(`${srv.config.application}/partial/messages.ut`, { raw_mode: false });
+        srv.sendcontent("#u-messages", render(call, msgs, null, {
             fs: fs,
             uciMesh: uci.cursor("/etc/config.mesh"),
             auth: { isAdmin: true },

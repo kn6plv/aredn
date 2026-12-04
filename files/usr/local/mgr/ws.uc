@@ -33,12 +33,12 @@
  */
 
 import * as config from "/app/config.uc";
-import * as fs from "fs";
-import * as socket from "socket";
-import * as struct from "struct";
-import * as uci from "uci";
-import * as uloop from 'uloop';
-import * as digest from "digest";
+
+// Need these locally for callbacks (scope is a mess)
+const fs = this.fs;
+const digest = this.digest;
+const struct = this.struct;
+const uloop = this.uloop;
 
 function DEBUG0() {}
 function DEBUG1() {}
@@ -372,7 +372,8 @@ function setup()
     });
 
     // Setup ubus connection to accept requests
-    bus.publish("aredn.ui", {
+    srv.bus = ubus.connect();
+    srv.bus.publish("aredn.ui", {
         send: {
             args: { msg: '' },
             call: function(req) {
@@ -381,7 +382,6 @@ function setup()
             }
         }
     });
-    srv.bus = bus;
 
     // Make sure everyone can send.
     srv.send = (msg, to) => {
@@ -400,8 +400,33 @@ function setup()
     };
 
     // Load services
+    const scope = {
+        log: log,
+        fs: fs,
+        uci: uci,
+        socket: socket,
+        math: math,
+        ubus: ubus,
+        bus: bus,
+        uloop: uloop,
+        nl80211: nl80211,
+        rtnl: rtnl,
+        struct: struct,
+        digest: digest,
+        configuration: configuration,
+        hardware: hardware,
+        babel: babel,
+        radios: radios,
+        network: network,
+        lqm: lqm,
+        services: services,
+        units: units,
+        messages: messages,
+        mesh: mesh,
+        srv: srv
+    };
     for (let srv in sort(fs.glob("/usr/local/mgr/srv/*.uc"))) {
-        const process = loadfile(srv, { raw_mode: true })();
+        const process = call(loadfile(srv, { raw_mode: true }), scope, scope);
         if (type(process) === "function") {
             push(dispatchq, process);
         }
