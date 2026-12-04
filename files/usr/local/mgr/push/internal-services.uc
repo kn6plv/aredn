@@ -61,5 +61,3 @@ srv.bus.listener("aredn.metrics", (name, event) => {
         update();
     }
 });
-
-return null;

@@ -52,5 +52,3 @@ srv.bus.subscriber(
     remove => {},
     [ "dnsmasq", "dnsmasq.*" ]
 );
-
-return null;

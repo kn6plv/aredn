@@ -58,5 +58,3 @@ timer = uloop.timer(0, _ => {
     update();
     timer.set(REFRESH);
 });
-
-return null;

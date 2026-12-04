@@ -41,5 +41,3 @@ srv.bus.listener("aredn.arednlink.resource", (name, event) => {
         }));
     }
 });
-
-return null;

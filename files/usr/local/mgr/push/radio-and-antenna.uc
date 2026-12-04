@@ -49,5 +49,3 @@ srv.bus.listener("aredn.manager.lqm", (name, event) => {
         }));
     }
 });
-
-return null;

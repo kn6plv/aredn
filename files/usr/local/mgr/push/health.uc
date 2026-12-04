@@ -43,5 +43,3 @@ timer = uloop.timer(0, _ => {
     }));
     timer.set((60 - (time() % 60)) * 1000);
 });
-
-return null;

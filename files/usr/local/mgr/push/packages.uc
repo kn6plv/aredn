@@ -47,5 +47,3 @@ srv.bus.listener("aredn.package", (name, event) => {
         update();
     }
 });
-
-return null;

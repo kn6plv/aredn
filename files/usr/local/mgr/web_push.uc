@@ -39,6 +39,7 @@ const fs = this.fs;
 const digest = this.digest;
 const struct = this.struct;
 const uloop = this.uloop;
+const socket = this.socket;
 
 function DEBUG0() {}
 function DEBUG1() {}
@@ -63,7 +64,6 @@ const allhandles = [];
 const states = {};
 let clientid = 1;
 let timer = null;
-const dispatchq = [];
 
 global.srv = {
     config: config
@@ -307,19 +307,6 @@ function send(to, msg)
     }
 }
 
-function dispatch(msg)
-{
-    for (let fn in dispatchq) {
-        try {
-            if (fn(msg) === true) {
-                break;
-            }
-        }
-        catch (_) {
-        }
-    }
-}
-
 function accept()
 {
     const ns = s.accept();
@@ -333,10 +320,7 @@ function accept()
             msg: "",
             opcode: 0,
             ul: uloop.handle(ns, _ => {
-                const msgs = read(ns);
-                for (let msg in msgs) {
-                    dispatch(msg);
-                }
+                read(ns);
             }, uloop.ULOOP_READ)
         };
     }
@@ -371,17 +355,8 @@ function setup()
         timer.set(PING_INTERVAL);
     });
 
-    // Setup ubus connection to accept requests
+    // Setup ubus connection
     srv.bus = ubus.connect();
-    srv.bus.publish("aredn.ui", {
-        send: {
-            args: { msg: '' },
-            call: function(req) {
-                dispatch(req.args.msg);
-                return {};
-            }
-        }
-    });
 
     // Make sure everyone can send.
     srv.send = (msg, to) => {
@@ -426,10 +401,7 @@ function setup()
         srv: srv
     };
     for (let srv in sort(fs.glob("/usr/local/mgr/push/*.uc"))) {
-        const process = call(loadfile(srv, { raw_mode: true }), scope, scope);
-        if (type(process) === "function") {
-            push(dispatchq, process);
-        }
+        call(loadfile(srv, { raw_mode: true }), scope, scope);
     }
 }
 

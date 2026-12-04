@@ -78,5 +78,3 @@ srv.bus.listener("aredn.configuration", (name, event) => {
             break;
     }
 });
-
-return null;

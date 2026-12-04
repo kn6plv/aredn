@@ -87,7 +87,9 @@
         {% if (length(hardware.getEthernetPorts()) > 0) { %}
         <div id="ports-and-xlinks">
             <hr>
+            <div id="u-ports-and-xlinks">
             {{_R("ports-and-xlinks")}}
+            </div>
         </div>
         {% } %}
         <div id="tunnels">
