@@ -52,4 +52,6 @@
 {{_R("packages")}}
 </div>
 <hr>
+<div id="u-network">
 {{_R("network")}}
+</div>
