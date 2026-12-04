@@ -1415,9 +1415,9 @@ for (let k in changes) {
 }
 
 // Send change events
-for (let change in uchanges) {
-    if (change !== "any") {
-        bus.event("aredn.configuration", { change: change });
+for (let changed in uchanges) {
+    if (changed !== "any") {
+        bus.event("aredn.configuration", { changed: changed });
     }
 }
 

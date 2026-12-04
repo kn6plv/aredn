@@ -425,7 +425,7 @@ function setup()
         mesh: mesh,
         srv: srv
     };
-    for (let srv in sort(fs.glob("/usr/local/mgr/srv/*.uc"))) {
+    for (let srv in sort(fs.glob("/usr/local/mgr/push/*.uc"))) {
         const process = call(loadfile(srv, { raw_mode: true }), scope, scope);
         if (type(process) === "function") {
             push(dispatchq, process);

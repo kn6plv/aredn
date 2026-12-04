@@ -78,7 +78,7 @@
             {{_R("nav")}}
         </div>
         <div id="panel">
-            <div id="select">
+            <div id="u-selection">
                 {{_R("selection")}}
             </div>
             <div id="main">
@@ -206,7 +206,7 @@
 <title>{{configuration.getName()}} {{auth.isAdmin && request.page === "status" ? "admin" : request.page}}</title>
 {{_R("nav-status")}}
 <div id="panel" hx-swap-oob="true">
-    <div id="select">
+    <div id="u-selection">
         {{_R("selection")}}
     </div>
     <div id="main">

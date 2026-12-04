@@ -1,7 +1,6 @@
-{%
 /*
  * Part of AREDN® -- Used for creating Amateur Radio Emergency Data Networks
- * Copyright (C) 2024 Tim Wilkinson
+ * Copyright (C) 2026 Tim Wilkinson
  * See Contributors file for additional contributors
  *
  * This program is free software: you can redistribute it and/or modify
@@ -31,5 +30,33 @@
  * and be marked in reasonable ways as differentiate it from the original
  * version
  */
-%}
-{{_R("local-and-neighbor-devices")}}
+
+const fs = this.fs;
+const uci = this.uci;
+const uloop = this.uloop;
+
+const REFRESH = 120 * 1000;
+
+const tunnels = loadfile(`${srv.config.application}/partial/tunnels.ut`, { raw_mode: false });
+
+function update()
+{
+    srv.sendcontent("#u-tunnels", render(call, tunnels, null, {
+        fs: fs,
+        uciMesh: uci.cursor("/etc/config.mesh")
+    }));
+}
+
+srv.bus.listener("network.interface", (name, event) => {
+    if (event.action === "ifup" || event.action === "ifdown") {
+        update();
+    }
+});
+
+let timer;
+timer = uloop.timer(0, _ => {
+    update();
+    timer.set(REFRESH);
+});
+
+return null;

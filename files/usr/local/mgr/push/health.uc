@@ -1,7 +1,6 @@
-{%
 /*
  * Part of AREDN® -- Used for creating Amateur Radio Emergency Data Networks
- * Copyright (C) 2024 Tim Wilkinson
+ * Copyright (C) 2026 Tim Wilkinson
  * See Contributors file for additional contributors
  *
  * This program is free software: you can redistribute it and/or modify
@@ -31,11 +30,18 @@
  * and be marked in reasonable ways as differentiate it from the original
  * version
  */
-%}
-{% const args = { msgs: messages.getMessages(), todos: auth.isAdmin && messages.getToDos(), alerts: messages.getAlerts() };
-if (length(args.msgs) || length(args.todos) || length(args.alerts)) { %}
-<div id="messages">
-    {{_R("messages", args)}}
-    </div>
-</div>
-{% } %}
+
+const fs = this.fs;
+const uci = this.uci;
+
+let timer;
+timer = uloop.timer(0, _ => {
+    const health = loadfile(`${srv.config.application}/partial/health.ut`, { raw_mode: false });
+    srv.sendcontent("#u-health", render(call, health, null, {
+        fs: fs,
+        uci: uci.cursor()
+    }));
+    timer.set((60 - (time() % 60)) * 1000);
+});
+
+return null;

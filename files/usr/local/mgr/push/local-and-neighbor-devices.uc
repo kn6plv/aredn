@@ -1,7 +1,6 @@
-{%
 /*
  * Part of AREDN® -- Used for creating Amateur Radio Emergency Data Networks
- * Copyright (C) 2024 Tim Wilkinson
+ * Copyright (C) 2026 Tim Wilkinson
  * See Contributors file for additional contributors
  *
  * This program is free software: you can redistribute it and/or modify
@@ -31,5 +30,24 @@
  * and be marked in reasonable ways as differentiate it from the original
  * version
  */
-%}
-{{_R("mesh-summary")}}
+
+const lqm = this.lqm;
+const network = this.network;
+const babel = this.babel;
+const units = this.units;
+
+srv.bus.listener("aredn.manager.lqm", (name, event) => {
+    if (event.updated) {
+        lqm.reset();
+        const land = loadfile(`${srv.config.application}/partial/local-and-neighbor-devices.ut`, { raw_mode: false });
+        srv.sendcontent("#u-local-and-neighbor-devices", render(call, land, null, {
+            lqm: lqm,
+            network: network,
+            babel: babel,
+            units: units,
+            request: {}
+        }));
+    }
+});
+
+return null;

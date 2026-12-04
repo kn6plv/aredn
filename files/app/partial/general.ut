@@ -48,6 +48,8 @@
 {{_R("health")}}
 </div>
 {{_R("firmware")}}
+<div id="u-packages">
 {{_R("packages")}}
+</div>
 <hr>
 {{_R("network")}}

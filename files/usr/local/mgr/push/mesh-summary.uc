@@ -1,7 +1,6 @@
-{%
 /*
  * Part of AREDN® -- Used for creating Amateur Radio Emergency Data Networks
- * Copyright (C) 2024 Tim Wilkinson
+ * Copyright (C) 2026 Tim Wilkinson
  * See Contributors file for additional contributors
  *
  * This program is free software: you can redistribute it and/or modify
@@ -31,5 +30,16 @@
  * and be marked in reasonable ways as differentiate it from the original
  * version
  */
-%}
-{{_R("packages")}}
+
+const mesh = this.mesh;
+
+srv.bus.listener("aredn.arednlink.resource", (name, event) => {
+    if (event.updated || event.removed) {
+        const meshsummary = loadfile(`${srv.config.application}/partial/mesh-summary.ut`, { raw_mode: false });
+        srv.sendcontent("#u-mesh-summary", render(call, meshsummary, null, {
+            mesh: mesh
+        }));
+    }
+});
+
+return null;

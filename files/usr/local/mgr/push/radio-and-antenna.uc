@@ -1,7 +1,6 @@
-{%
 /*
  * Part of AREDN® -- Used for creating Amateur Radio Emergency Data Networks
- * Copyright (C) 2024 Tim Wilkinson
+ * Copyright (C) 2026 Tim Wilkinson
  * See Contributors file for additional contributors
  *
  * This program is free software: you can redistribute it and/or modify
@@ -31,12 +30,24 @@
  * and be marked in reasonable ways as differentiate it from the original
  * version
  */
-%}
-{% if (auth.isAdmin) { %}
-<div id="u-internal-services">
-{{_R("internal-services" )}}
-</div>
-{% } %}
-<div id="u-local-services">
-{{_R("local-services")}}
-</div>
+
+const fs = this.fs;
+const uci = this.uci;
+const configuraton = this.configuration;
+const hardware = this.hardware;
+const radios = this.radios;
+
+srv.bus.listener("aredn.manager.lqm", (name, event) => {
+    if (event.updated) {
+        const radant = loadfile(`${srv.config.application}/partial/radio-and-antenna.ut`, { raw_mode: false });
+        srv.sendcontent("#u-radio-and-antenna", render(call, radant, null, {
+            fs: fs,
+            radios: radios,
+            hardware: hardware,
+            configuration: configuration,
+            uci: uci.cursor()
+        }));
+    }
+});
+
+return null;

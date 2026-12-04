@@ -1,7 +1,6 @@
-{%
 /*
  * Part of AREDN® -- Used for creating Amateur Radio Emergency Data Networks
- * Copyright (C) 2025 Tim Wilkinson
+ * Copyright (C) 2026 Tim Wilkinson
  * See Contributors file for additional contributors
  *
  * This program is free software: you can redistribute it and/or modify
@@ -31,5 +30,44 @@
  * and be marked in reasonable ways as differentiate it from the original
  * version
  */
-%}
-{{_R("apps")}}
+
+const fs = this.fs;
+const uci = this.uci;
+const configuration = this.configuration;
+
+function update(id)
+{
+    const selection = loadfile(`${srv.config.application}/partial/selection-${id}.ut`, { raw_mode: false });
+    srv.sendcontent(`#u-selection-${id}`, render(call, selection, null, {
+        fs: fs,
+        uci: uci.cursor(),
+        configuration: configuration,
+        auth: { isAdmin: true }
+    }));
+}
+
+srv.bus.listener("aredn.manager.dns_monitor", (name, event) => {
+    if (event.changed === "supernodes") {
+        update("supernode");
+    }
+});
+srv.bus.listener("aredn.app.badge", (name, event) => {
+    update("apps");
+});
+srv.bus.listener("aredn.package", (name, event) => {
+    if (event.reinstalled || event.changed) {
+        update("apps");
+    }
+});
+srv.bus.listener("aredn.configuration", (name, event) => {
+    switch (event.changed) {
+        case "aredn.@location[0].lat":
+        case "aredn.@location[0].lon":
+            update("map");
+            break;
+        default:
+            break;
+    }
+});
+
+return null;
