@@ -34,14 +34,33 @@
 const uci = this.uci;
 const uloop = this.uloop;
 
+function update()
+{
+    srv.sendtemplate("#u-dhcp", "dhcp", { uciMesh: uci.cursor("/etc/config.mesh") });
+}
+
 srv.bus.subscriber(
     notify => {
         if (index(notify.type, "dhcp.") === 0 && notify.data.interface === "br-lan") {
-            uloop.timer(1000, _ => {
-                srv.sendtemplate("#u-dhcp", "dhcp", { uciMesh: uci.cursor("/etc/config.mesh") });
-            });
+            uloop.timer(1000, update);
         }
     },
     remove => {},
     [ "dnsmasq", "dnsmasq.*" ]
 );
+
+srv.bus.listener("aredn.configuration", (name, event) => {
+    switch (event.changed) {
+        case "setup.globals.lan_dhcp":
+        case "setup.globals.dmz_mode":
+        case "setup.globals.dmz_lan_ip":
+        case "setup.globals.dmz_lan_mask":
+        case "setup.dhcpreservations.reservation":
+        case "setup.dhcptags.tag":
+        case "setup.dhcpoptions.option":
+            update();
+            break;
+        default:
+            break;
+    }
+});

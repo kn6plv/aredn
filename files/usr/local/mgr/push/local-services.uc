@@ -54,3 +54,13 @@ srv.bus.subscriber(
     remove => {},
     [ "dnsmasq", "dnsmasq.*" ]
 );
+
+srv.bus.listener("aredn.configuration", (name, event) => {
+    switch (event.changed) {
+        case "setup.services.service":
+            update();
+            break;
+        default:
+            break;
+    }
+});

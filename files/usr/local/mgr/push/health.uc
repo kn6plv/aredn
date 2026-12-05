@@ -33,8 +33,19 @@
 
 const uci = this.uci;
 
+function update()
+{
+    srv.sendtemplate("#u-health", "health", { uci: uci.cursor() });
+}
+
 let timer;
 timer = uloop.timer(0, _ => {
-    srv.sendtemplate("#u-health", "health", { uci: uci.cursor() });
+    update();
     timer.set((60 - (time() % 60)) * 1000);
+});
+
+srv.bus.listener("aredn.configuration", (name, event) => {
+    if (event.changed === "setup.globals.time_zone_name") {
+        update();
+    }
 });
