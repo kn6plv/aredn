@@ -32,19 +32,11 @@
  */
 
 const uci = this.uci;
-const hardware = this.hardware;
 
 srv.bus.subscriber(
     notify => {
-        const ports = loadfile(`${srv.config.application}/partial/ports-and-xlinks.ut`, { raw_mode: false });
-        srv.sendcontent("#u-ports-and-xlinks", render(call, ports, null, {
-            hardware: hardware,
-            uciMesh: uci.cursor("/etc/config.mesh")
-        }));
-        const portsstatus = loadfile(`${srv.config.application}/partial/ports-status.ut`, { raw_mode: false });
-         srv.sendcontent("#u-ports-status", render(call, portsstatus, null, {
-            hardware: hardware
-        }));
+        srv.sendtemplate("#u-ports-and-xlinks", "ports-and-xlinks", { uciMesh: uci.cursor("/etc/config.mesh") });
+        srv.sendtemplate("#u-ports-status", "ports-status");
     },
     remove => {},
     [ "network.device" ]

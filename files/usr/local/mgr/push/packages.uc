@@ -31,15 +31,9 @@
  * version
  */
 
-const fs = this.fs;
-
 function update()
 {
-    const packages = loadfile(`${srv.config.application}/partial/packages.ut`, { raw_mode: false });
-    srv.sendcontent("#u-packages", render(call, packages, null, {
-        fs: fs,
-        auth: { isAdmin: true }
-    }));
+    srv.sendtemplate("#u-packages", "packages", { auth: { isAdmin: true } });
 }
 
 srv.bus.listener("aredn.package", (name, event) => {

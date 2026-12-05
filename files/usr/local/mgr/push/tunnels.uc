@@ -31,20 +31,14 @@
  * version
  */
 
-const fs = this.fs;
 const uci = this.uci;
 const uloop = this.uloop;
 
 const REFRESH = 120 * 1000;
 
-const tunnels = loadfile(`${srv.config.application}/partial/tunnels.ut`, { raw_mode: false });
-
 function update()
 {
-    srv.sendcontent("#u-tunnels", render(call, tunnels, null, {
-        fs: fs,
-        uciMesh: uci.cursor("/etc/config.mesh")
-    }));
+    srv.sendtemplate("#u-tunnels", "tunnels", { uciMesh: uci.cursor("/etc/config.mesh") });
 }
 
 srv.bus.listener("network.interface", (name, event) => {

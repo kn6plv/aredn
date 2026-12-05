@@ -31,7 +31,6 @@
  * version
  */
 
-const fs = this.fs;
 const uci = this.uci;
 const messages = this.messages;
 
@@ -43,16 +42,10 @@ function update()
         alerts: messages.getAlerts()
     };
     if (length(inner.msgs) || length(inner.todos) || length(inner.alerts)) {
-        const msgs = loadfile(`${srv.config.application}/partial/messages.ut`, { raw_mode: false });
-        srv.sendcontent("#u-messages", render(call, msgs, null, {
-            fs: fs,
-            uciMesh: uci.cursor("/etc/config.mesh"),
-            auth: { isAdmin: true },
-            inner: inner
-        }));
+        srv.sendtemplate("#u-messages", "messages", { uciMesh: uci.cursor("/etc/config.mesh"), auth: { isAdmin: true }, inner });
     }
     else {
-        srv.sendcontent("#u-messages", "");
+        srv.sendcontent("#u-messages", "<span></span>");
     }
 }
 

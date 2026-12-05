@@ -31,23 +31,14 @@
  * version
  */
 
-const fs = this.fs;
 const uci = this.uci;
 const uloop = this.uloop;
-const configuration = this.configuration;
-const hardware = this.hardware;
 
 const METRICS_TIMEOUT = (3600 + 10) * 1000; // Just over an hour
 
 function update()
 {
-    const internalservices = loadfile(`${srv.config.application}/partial/internal-services.ut`, { raw_mode: false });
-    srv.sendcontent("#u-internal-services", render(call, internalservices, null, {
-        fs: fs,
-        configuration: configuration,
-        hardware: hardware,
-        uci: uci.cursor()
-    }));
+    srv.sendtemplate("#u-internal-services", "internal-services", { uci: uci.cursor() });
 }
 
 const timer = uloop.timer(-1, _ => {

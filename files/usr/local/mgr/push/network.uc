@@ -32,18 +32,10 @@
  */
 
 const uci = this.uci;
-const configuration = this.configuration;
-const network = this.network;
 
 srv.bus.subscriber(
     notify => {
-        const net = loadfile(`${srv.config.application}/partial/network.ut`, { raw_mode: false });
-        srv.sendcontent("#u-network", render(call, net, null, {
-            network: network,
-            configuration: configuration,
-            uci: uci.cursor(),
-            ubus: srv.bus
-        }));
+        srv.sendtemplate("#u-network", "network", { uci: uci.cursor(), ubus: srv.bus });
     },
     remove => {},
     [ "network.interface" ]

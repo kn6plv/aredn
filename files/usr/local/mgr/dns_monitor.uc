@@ -143,10 +143,10 @@ return function()
     if (changed1 || changed2) {
         system("/etc/init.d/dnsmasq restart");
         if (changed1) {
-            bus.event("aredn.manager.dns_monitor", { changed: "supernodes" });
+            bus.event("aredn.manager.dns_monitor", { changed: "subdomains" });
         }
         if (changed2) {
-            bus.event("aredn.manager.dns_monitor", { changed: "subdomains" });
+            bus.event("aredn.manager.dns_monitor", { changed: "supernodes" });
         }
     }
     return waitForTicks(300);

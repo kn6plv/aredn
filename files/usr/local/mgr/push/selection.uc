@@ -31,19 +31,11 @@
  * version
  */
 
-const fs = this.fs;
 const uci = this.uci;
-const configuration = this.configuration;
 
 function update(id)
 {
-    const selection = loadfile(`${srv.config.application}/partial/selection-${id}.ut`, { raw_mode: false });
-    srv.sendcontent(`#u-selection-${id}`, render(call, selection, null, {
-        fs: fs,
-        uci: uci.cursor(),
-        configuration: configuration,
-        auth: { isAdmin: true }
-    }));
+    srv.sendtemplate(`#u-selection-${id}`, `selection-${id}`, { uci: uci.cursor(), auth: { isAdmin: true } });
 }
 
 srv.bus.listener("aredn.manager.dns_monitor", (name, event) => {

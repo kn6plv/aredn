@@ -373,9 +373,7 @@ function setup()
             }));
         }
     };
-
-    // Load services
-    const scope = {
+    const scope = proto({
         log: log,
         fs: fs,
         uci: uci,
@@ -399,7 +397,12 @@ function setup()
         messages: messages,
         mesh: mesh,
         srv: srv
+    }, global);
+    srv.sendtemplate = (target, templatename, xscope) => {
+        srv.sendcontent(target, render(call, loadfile(`${config.application}/partial/${templatename}.ut`, { raw_mode: false }), null, proto(xscope ?? {}, scope)));
     };
+
+    // Load services
     for (let srv in sort(fs.glob("/usr/local/mgr/push/*.uc"))) {
         call(loadfile(srv, { raw_mode: true }), scope, scope);
     }
