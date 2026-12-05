@@ -1294,6 +1294,7 @@ const restarters = {
         "setup.globals.lan_ip": "reboot",
         "setup.globals.lan_mask": "reboot",
         "setup.globals.wan_proto": "ubus-only",
+        "setup.globals.time_zone_name": "ubus-only",
         "setup.@ntp[0].period": (o, n) => {
             switch (n) {
                 case "continually":

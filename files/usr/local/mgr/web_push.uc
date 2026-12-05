@@ -403,6 +403,7 @@ function setup()
     }, global);
     srv.sendtemplate = (target, templatename, xscope) => {
         if (length(allhandles) > 1) {
+            scope.configuration.reset();
             srv.sendcontent(target, render(call, loadfile(`${config.application}/partial/${templatename}.ut`, { raw_mode: false }), null, proto(xscope ?? {}, scope)));
         }
     };
