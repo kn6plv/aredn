@@ -80,7 +80,11 @@ then
     fi
   fi
 fi
-cmp -s /tmp/aredn_message /tmp/aredn_message.old || /bin/ubus send aredn.message '{"updated":"global"}'
+if [ -f /tmp/aredn_message -a -f /tmp/aredn_message.old ]; then
+  cmp -s /tmp/aredn_message /tmp/aredn_message.old || /bin/ubus send aredn.message '{"updated":"global"}'
+elif [ -f /tmp/aredn_message -o -f /tmp/aredn_message.old ]; then
+  /bin/ubus send aredn.message '{"updated":"global"}'
+fi
 rm -f /tmp/aredn_message.old
 
 # are local alerts enabled?   uci:  aredn.alerts.localpath != NULL
@@ -117,6 +121,10 @@ if [ -n "$alertslocalpath" ]; then
     done
   fi
 
-  cmp -s /tmp/local_message /tmp/local_message.old || /bin/ubus send aredn.message '{"updated":"local"}'
+  if [ -f /tmp/local_message -a -f /tmp/local_message.old ]; then
+    cmp -s /tmp/local_message /tmp/local_message.old || /bin/ubus send aredn.message '{"updated":"local"}'
+  elif [ -f /tmp/local_message -o -f /tmp/local_message.old ]; then
+    /bin/ubus send aredn.message '{"updated":"local"}'
+  fi
   rm -f /tmp/local_message.old
 fi
