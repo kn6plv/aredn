@@ -64,6 +64,7 @@ const allhandles = [];
 const states = {};
 let clientid = 1;
 let timer = null;
+let contenthashes = {};
 
 global.srv = {
     config: config
@@ -323,6 +324,9 @@ function accept()
                 read(ns);
             }, uloop.ULOOP_READ)
         };
+        // Clear the content cache whenever we get a new connection. This helps ensure
+        // new connections dont miss updates.
+        contenthashes = {};
     }
     return [];
 }
@@ -362,7 +366,6 @@ function setup()
     srv.send = (msg, to) => {
         send(to, sprintf("%J", msg));
     };
-    const contenthashes = {};
     srv.sendcontent = (target, content) => {
         const hash = digest.sha1(content);
         if (hash !== contenthashes[target]) {
@@ -399,7 +402,9 @@ function setup()
         srv: srv
     }, global);
     srv.sendtemplate = (target, templatename, xscope) => {
-        srv.sendcontent(target, render(call, loadfile(`${config.application}/partial/${templatename}.ut`, { raw_mode: false }), null, proto(xscope ?? {}, scope)));
+        if (length(allhandles) > 1) {
+            srv.sendcontent(target, render(call, loadfile(`${config.application}/partial/${templatename}.ut`, { raw_mode: false }), null, proto(xscope ?? {}, scope)));
+        }
     };
 
     // Load services
