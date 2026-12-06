@@ -35,7 +35,7 @@ const uci = this.uci;
 
 function update(id)
 {
-    srv.sendtemplate(`#u-selection-${id}`, `selection-${id}`, { uci: uci.cursor(), auth: { isAdmin: true } });
+    srv.sendtemplate(`#u-selection-${id}`, `selection-${id}`);
 }
 
 srv.bus.listener("aredn.manager.dns_monitor", (name, event) => {

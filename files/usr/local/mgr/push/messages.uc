@@ -42,7 +42,7 @@ function update()
         alerts: messages.getAlerts()
     };
     if (length(inner.msgs) || length(inner.todos) || length(inner.alerts)) {
-        srv.sendtemplate("#u-messages", "messages", { uciMesh: uci.cursor("/etc/config.mesh"), auth: { isAdmin: true }, inner });
+        srv.sendtemplate("#u-messages", "messages", { inner });
     }
     else {
         srv.sendcontent("#u-messages", "<span></span>");

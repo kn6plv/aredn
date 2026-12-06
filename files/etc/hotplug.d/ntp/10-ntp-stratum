@@ -1,5 +1,10 @@
 STATEFILE="/var/state/ntp-stratum"
 
-if [[ "${stratum}" != "" ]]; then
+if [ "${ACTION}" = "stratum" -a "${stratum}" != "" ]; then
 	echo "${stratum}" > "${STATEFILE}"
+	echo -n "ntp" > /tmp/timesync
+	ubus send aredn.clock "{\"sync\":\"ntp\",\"stratum\":${stratum}}"
+elif [ "${ACTION}" = "unsync" -a "$(cat /tmp/timesync)" = "ntp" ]; then
+	rm -f /tmp/timesync
+	ubus send aredn.clock "{\"sync\":\"none\"}"
 fi

@@ -35,6 +35,6 @@ const uci = this.uci;
 
 srv.bus.listener("aredn.firmware.update", (name, event) => {
     if (event.available) {
-        srv.sendtemplate("#u-firmware", "firmware", { uci: uci.cursor() });
+        srv.sendtemplate("#u-firmware", "firmware");
     }
 });

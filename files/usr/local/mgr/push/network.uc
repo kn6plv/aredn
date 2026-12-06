@@ -35,7 +35,7 @@ const uci = this.uci;
 
 srv.bus.subscriber(
     notify => {
-        srv.sendtemplate("#u-network", "network", { uci: uci.cursor(), ubus: srv.bus });
+        srv.sendtemplate("#u-network", "network");
     },
     remove => {},
     [ "network.interface" ]

@@ -37,7 +37,7 @@ srv.bus.listener("aredn.configuration", (name, event) => {
     switch (event.changed) {
         case "aredn.@notes[0].private":
         case "setup.globals.description_node":
-            srv.sendtemplate("#u-basics", "basics", { uci: uci.cursor(), auth: { isAdmin: true } });
+            srv.sendtemplate("#u-basics", "basics");
             break;
         default:
             break;

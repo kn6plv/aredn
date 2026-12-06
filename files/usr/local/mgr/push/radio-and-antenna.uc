@@ -35,6 +35,6 @@ const uci = this.uci;
 
 srv.bus.listener("aredn.manager.lqm", (name, event) => {
     if (event.updated) {
-        srv.sendtemplate("#u-radio-and-antenna", "radio-and-antenna", { uci: uci.cursor() });
+        srv.sendtemplate("#u-radio-and-antenna", "radio-and-antenna");
     }
 });

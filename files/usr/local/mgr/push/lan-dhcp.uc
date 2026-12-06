@@ -36,7 +36,7 @@ const uloop = this.uloop;
 
 function update()
 {
-    srv.sendtemplate("#u-dhcp", "dhcp", { uciMesh: uci.cursor("/etc/config.mesh") });
+    srv.sendtemplate("#u-dhcp", "dhcp");
 }
 
 srv.bus.subscriber(

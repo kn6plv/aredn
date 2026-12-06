@@ -35,7 +35,7 @@ const uci = this.uci;
 
 srv.bus.subscriber(
     notify => {
-        srv.sendtemplate("#u-ports-and-xlinks", "ports-and-xlinks", { uciMesh: uci.cursor("/etc/config.mesh") });
+        srv.sendtemplate("#u-ports-and-xlinks", "ports-and-xlinks");
         srv.sendtemplate("#u-ports-status", "ports-status");
     },
     remove => {},

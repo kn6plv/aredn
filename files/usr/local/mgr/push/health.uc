@@ -35,7 +35,7 @@ const uci = this.uci;
 
 function update()
 {
-    srv.sendtemplate("#u-health", "health", { uci: uci.cursor() });
+    srv.sendtemplate("#u-health", "health");
 }
 
 let timer;
@@ -44,8 +44,18 @@ timer = uloop.timer(0, _ => {
     timer.set((60 - (time() % 60)) * 1000);
 });
 
-srv.bus.listener("aredn.configuration", (name, event) => {
-    if (event.changed === "setup.globals.time_zone_name") {
+srv.bus.listener("aredn.clock", (name, event) => {
+    if (event.sync) {
         update();
     }
 });
+
+srv.bus.subscriber(
+    notify => {
+        if (notify.type === "service.start" && notify.data.service === "system") {
+            update();
+        }
+    },
+    remove => {},
+    [ "service" ]
+);

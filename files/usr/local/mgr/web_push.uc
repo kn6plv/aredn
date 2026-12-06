@@ -40,6 +40,7 @@ const digest = this.digest;
 const struct = this.struct;
 const uloop = this.uloop;
 const socket = this.socket;
+const uci = this.uci;
 
 function DEBUG0() {}
 function DEBUG1() {}
@@ -382,8 +383,6 @@ function setup()
         uci: uci,
         socket: socket,
         math: math,
-        ubus: ubus,
-        bus: bus,
         uloop: uloop,
         nl80211: nl80211,
         rtnl: rtnl,
@@ -399,12 +398,19 @@ function setup()
         units: units,
         messages: messages,
         mesh: mesh,
-        srv: srv
+        srv: srv,
+        ubus: bus,
+        auth: { isAdmin: true },
+        request: {}
     }, global);
     srv.sendtemplate = (target, templatename, xscope) => {
         if (length(allhandles) > 1) {
+            xscope = xscope ?? {};
+            xscope.uci = uci.cursor();
+            xscope.uciMesh = uci.cursor("/etc/config.mesh");
             scope.configuration.reset();
-            srv.sendcontent(target, render(call, loadfile(`${config.application}/partial/${templatename}.ut`, { raw_mode: false }), null, proto(xscope ?? {}, scope)));
+            xscope = proto(xscope, scope);
+            srv.sendcontent(target, render(call, loadfile(`${config.application}/partial/${templatename}.ut`, { raw_mode: false }), null, xscope));
         }
     };
 

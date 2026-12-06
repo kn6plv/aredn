@@ -33,7 +33,7 @@
 
 function update()
 {
-    srv.sendtemplate("#u-packages", "packages", { auth: { isAdmin: true } });
+    srv.sendtemplate("#u-packages", "packages");
 }
 
 srv.bus.listener("aredn.package", (name, event) => {

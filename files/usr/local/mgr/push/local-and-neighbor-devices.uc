@@ -36,6 +36,6 @@ const lqm = this.lqm;
 srv.bus.listener("aredn.manager.lqm", (name, event) => {
     if (event.updated) {
         lqm.reset();
-        srv.sendtemplate("#u-local-and-neighbor-devices", "local-and-neighbor-devices", { request: {} });
+        srv.sendtemplate("#u-local-and-neighbor-devices", "local-and-neighbor-devices");
     }
 });

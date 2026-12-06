@@ -38,7 +38,7 @@ const REFRESH = 120 * 1000;
 
 function update()
 {
-    srv.sendtemplate("#u-tunnels", "tunnels", { uciMesh: uci.cursor("/etc/config.mesh") });
+    srv.sendtemplate("#u-tunnels", "tunnels");
 }
 
 srv.bus.listener("network.interface", (name, event) => {

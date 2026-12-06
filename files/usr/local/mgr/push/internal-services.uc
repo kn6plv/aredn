@@ -38,7 +38,7 @@ const METRICS_TIMEOUT = (3600 + 10) * 1000; // Just over an hour
 
 function update()
 {
-    srv.sendtemplate("#u-internal-services", "internal-services", { uci: uci.cursor() });
+    srv.sendtemplate("#u-internal-services", "internal-services");
 }
 
 const timer = uloop.timer(-1, _ => {

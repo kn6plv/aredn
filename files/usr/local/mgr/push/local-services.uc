@@ -36,7 +36,7 @@ const uloop = this.uloop;
 
 function update()
 {
-    srv.sendtemplate("#u-local-services", "local-services", { uciMesh: uci.cursor("/etc/config.mesh"), auth: { isAdmin: true } });
+    srv.sendtemplate("#u-local-services", "local-services");
 }
 
 srv.bus.listener("aredn.manager.lan_monitor", (name, event) => {
