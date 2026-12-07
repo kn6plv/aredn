@@ -58,13 +58,14 @@ function main()
                 const info = fs.stat(path);
                 if (info && info.mtime + AGETIME < now) {
                     fs.unlink(path);
+                    ubus.event("aredn.manager.snrlog", { deleted: f });
                 }
             }
         }
         d.close();
     }
 
-    map(devices, device => {
+    for (let device in devices) {
         // Get the noise floor
         const noise = hardware.getRadioNoise(device.iface);
 
@@ -92,9 +93,10 @@ function main()
                     f.write(lines[i]);
                 }
                 f.close();
+                ubus.event("aredn.manager.snrlog", { changed: s.mac });
             }
         }
-    });
+    }
 
     return waitForTicks(60);
 }

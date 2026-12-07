@@ -234,6 +234,7 @@ function read(ns)
                 let key = null;
                 let agent = "";
                 const lines = split(substr(state.incoming, 0, i), "\r\n");
+                state.path = split(lines[0], " ")?.[1] || "/";
                 if (auth(lines)) {
                     for (let l = 0; l < length(lines); l++) {
                         const line = lines[l];
@@ -287,24 +288,13 @@ function read(ns)
 function send(to, msg)
 {
     const hdr = encodeHeader(msg);
-    let targets;
-    if (to) {
-        targets = [];
-        for (let ns in states) {
-            if (states[ns].id === to) {
-                targets = [ null, states[ns].s ];
-                break;
+    for (let ns in states) {
+        if (!to || states[ns].path === to) {
+            const r = states[ns].s.sendmsg([ hdr, msg ]);
+            if (r === null) {
+                DEBUG1("websocket:send error: %s\n", socket.error());
+                close(states[ns].s);
             }
-        }
-    }
-    else {
-        targets = allhandles;
-    }
-    for (let i = 1; i < length(targets); i++) {
-        const r = targets[i].sendmsg([ hdr, msg ]);
-        if (r === null) {
-            DEBUG1("websocket:send error: %s\n", socket.error());
-            close(targets[i]);
         }
     }
 }
@@ -321,6 +311,7 @@ function accept()
             incoming: "",
             msg: "",
             opcode: 0,
+            path: "",
             ul: uloop.handle(ns, _ => {
                 read(ns);
             }, uloop.ULOOP_READ)
@@ -365,17 +356,32 @@ function setup()
 
     // Make sure everyone can send.
     srv.send = (msg, to) => {
-        send(to, sprintf("%J", msg));
+        send(to ?? "/", sprintf("%J", msg));
     };
-    srv.sendcontent = (target, content) => {
+    srv.sendcontent = (target, content, to) => {
         const hash = digest.sha1(content);
         if (hash !== contenthashes[target]) {
             contenthashes[target] = hash;
-            send(null, sprintf("%J", {
+            send(to ?? "/", sprintf("%J", {
                 target: target,
                 content: content
             }));
         }
+    };
+    srv.isopen = (to) =>
+    {
+        if (length(allhandles) <= 1) {
+            return false;
+        }
+        if (!to) {
+            return true;
+        }
+        for (let ns in states) {
+            if (states[ns].path === to) {
+                return true;
+            }
+        }
+        return false;
     };
     const scope = proto({
         log: log,
@@ -403,14 +409,14 @@ function setup()
         auth: { isAdmin: true },
         request: {}
     }, global);
-    srv.sendtemplate = (target, templatename, xscope) => {
+    srv.sendtemplate = (target, templatename, xscope, to) => {
         if (length(allhandles) > 1) {
             xscope = xscope ?? {};
             xscope.uci = uci.cursor();
             xscope.uciMesh = uci.cursor("/etc/config.mesh");
             scope.configuration.reset();
             xscope = proto(xscope, scope);
-            srv.sendcontent(target, render(call, loadfile(`${config.application}/partial/${templatename}.ut`, { raw_mode: false }), null, xscope));
+            srv.sendcontent(target, render(call, loadfile(`${config.application}/partial/${templatename}.ut`, { raw_mode: false }), null, xscope), to);
         }
     };
 

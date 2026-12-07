@@ -34,8 +34,25 @@
 const lqm = this.lqm;
 
 srv.bus.listener("aredn.manager.lqm", (name, event) => {
-    if (event.updated) {
+    if (event.updated && srv.isopen()) {
         lqm.reset();
         srv.sendtemplate("#u-local-and-neighbor-devices", "local-and-neighbor-devices");
+        const trackers = lqm.get().trackers;
+        for (let mac in trackers) {
+            const to = `/nd?mac=${mac}`;
+            if (srv.isopen(to)) {
+                srv.sendtemplate(`#u-neighbor-device-stats-${replace(mac, ":", "-")}`, "neighbor-device-stats", { inner: mac }, to);
+            }
+        }
+    }
+});
+
+srv.bus.listener("aredn.manager.snrlog", (name, event) => {
+    const mac = name.changed || name.deleted;
+    if (srv.isopen() && mac) {
+        const to = `/nd?mac=${mac}`;
+        if (srv.isopen(to)) {
+            srv.sendtemplate(`#u-neighbor-device-chart-${replace(mac, ":", "-")}`, "neighbor-chart", { inner: mac }, to);
+        }
     }
 });
