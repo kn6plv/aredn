@@ -72,6 +72,25 @@ global.srv = {
     config: config
 };
 
+const utilMethods =
+{
+    ceil: function(v)
+    {
+        const iv = int(v);
+        return iv == v ? iv : iv + 1;
+    },
+
+    round: function(v)
+    {
+        return int(v + 0.5);
+    },
+
+    floor: function(v)
+    {
+        return int(v);
+    }
+};
+
 function close(handle)
 {
     const i = index(allhandles, handle);
@@ -423,6 +442,7 @@ function setup()
         lqm: lqm,
         services: services,
         units: units,
+        util: utilMethods,
         messages: messages,
         mesh: mesh,
         srv: srv,

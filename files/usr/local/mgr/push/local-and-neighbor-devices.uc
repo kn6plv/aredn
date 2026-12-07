@@ -41,18 +41,21 @@ srv.bus.listener("aredn.manager.lqm", (name, event) => {
         for (let mac in trackers) {
             const to = `/nd?mac=${mac}`;
             if (srv.isopen(to)) {
-                srv.sendtemplate(`#u-neighbor-device-stats-${replace(mac, ":", "-")}`, "neighbor-device-stats", { inner: mac }, to);
+                const n = trackers[mac];
+                const amac = replace(mac, ":", "-");
+                srv.sendtemplate(`#u-neighbor-device-stats-${amac}`, "neighbor-device-stats", { inner: mac }, to);
+                srv.sendtemplate(`#u-neighbor-map-${amac}`, "neighbor-map", { inner: { lat: n.lat, lon: n.lon } }, to);
             }
         }
     }
 });
 
 srv.bus.listener("aredn.manager.snrlog", (name, event) => {
-    const mac = name.changed || name.deleted;
+    const mac = event.changed || event.deleted;
     if (srv.isopen() && mac) {
         const to = `/nd?mac=${mac}`;
         if (srv.isopen(to)) {
-            srv.sendtemplate(`#u-neighbor-device-chart-${replace(mac, ":", "-")}`, "neighbor-chart", { inner: mac }, to);
+            srv.sendtemplate(`#u-neighbor-chart-${replace(mac, ":", "-")}`, "neighbor-chart", { inner: mac }, to);
         }
     }
 });

@@ -75,7 +75,6 @@ if (tracker) {
 }
 const showblock = auth.isAdmin && neighbor?.n?.type == "RF";
 const band = hardware.getRadioCount() > 1 ? tracker?.band : null;
-const map_url = uci.get("aredn", "@location[0]", "map");
 %}
 <div class="dialog">
     {% if (tracker && tracker.type === "DtD" && tracker.distance < 100) { %}
@@ -94,7 +93,7 @@ const map_url = uci.get("aredn", "@location[0]", "map");
         if (neighbor) {
             const n = neighbor.n;
         %}
-        <div class="neighbor" hx-ws:connect="ws://{{configuration.getName()}}.local.mesh:81/nd?mac={{selected}}">
+        <div class="neighbor" hx-ws:connect="ws://{{replace(request.headers.host, /:.*$/, "")}}:81/nd?mac={{selected}}">
             <div class="o">
                 {% if (n.hostname || n.ip) { %}
                 <div><a href="{{n.hostname ? `http://${n.hostname}.local.mesh` : n.ip}}" target="_blank">{{n.hostname || n.ip}}</a></div>
@@ -114,16 +113,9 @@ const map_url = uci.get("aredn", "@location[0]", "map");
             <div id="u-neighbor-chart-{{aselected}}">
             {{_R("neighbor-chart", selected)}}
             </div>
-            {% if (map_url && n.lat && n.lon) {
-                const mapurl = replace(replace(map_url, "(lat)", n.lat), "(lon)", n.lon);
-            %}
-            <div class="location-image"><a href="{{mapurl}}" target="_blank"><iframe loading="lazy" src="{{mapurl}}"></iframe><div class="overlay"></div></a></div>
-            <script>
-                (function(){
-                    fetch("{{mapurl}}").catch(_ => document.querySelector(".dialog .location-image").style.display = "none");
-                })();
-            </script>
-            {% } %}
+            <div id="u-neighbor-map-{{aselected}}">
+            {{_R("neighbor-map", { lat: n.lat, lon: n.lon })}}
+            </div>
         </div>
         {% } %}
     </div>
