@@ -66,6 +66,7 @@ const states = {};
 let clientid = 1;
 let timer = null;
 let contenthashes = {};
+let bus = null;
 
 global.srv = {
     config: config
@@ -78,8 +79,18 @@ function close(handle)
         splice(allhandles, i, 1);
     }
     if (states[handle]) {
+        const path = states[handle].path;
         states[handle].ul.delete();
         delete states[handle];
+        let count = 0;
+        for (let cs in states) {
+            if (states[cs].path === path) {
+                count++;
+            }
+        }
+        if (count === 0) {
+            bus.event("aredn.manager.web_push", { closed: path });
+        }
     }
     handle.close();
 }
@@ -264,6 +275,15 @@ function read(ns)
                     ns.send(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${digestv}\r\n\r\n`);
                     state.state = S_MSGRECV;
                     state.incoming = substr(state.incoming, i + 4);
+                    let count = 0;
+                    for (let cs in states) {
+                        if (states[cs].path === state.path) {
+                            count++;
+                        }
+                    }
+                    if (count === 1) {
+                        bus.event("aredn.manager.web_push", { opened: state.path });
+                    }
                     return [ { text: '{"cmd":"connected","agent":"' + agent + '"}', socket: state.id }, ...decode(state) ];
                 }
             }
@@ -352,7 +372,8 @@ function setup()
     });
 
     // Setup ubus connection
-    srv.bus = ubus.connect();
+    bus = ubus.connect();
+    srv.bus = bus;
 
     // Make sure everyone can send.
     srv.send = (msg, to) => {
@@ -427,5 +448,12 @@ function setup()
 }
 
 setup();
+
+onShutdown(_ => {
+    for (let i = 1; i < length(allhandles); i++) {
+        close(allhandles[i]);
+    }
+    bus.disconnect();
+});
 
 return waitForTicks();
