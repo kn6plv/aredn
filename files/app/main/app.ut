@@ -102,14 +102,14 @@
         })();
     </script>
     {% } else { %}
-    <div id="m-all">
+    <div id="m-all" hx-ws:connect="ws://{{replace(request.headers.host, /:.*$/, "")}}:81/">
         <div id="m-title">
             <a href="http://localnode.local.mesh"><div id="icon-logo"></div></a><div></div>
             {{_R("changes")}}
             <div class="nav-node-name">{{configuration.getName()}}</div>
         </div>
         <div id="m-main">
-            <div id="main-container">
+            <div id="main-container" {{request.page == "status" ? `hx-get="u-status" hx-trigger="focus from:window, visibilitychange[document.visibilityState === 'visible'] from:document" hx-sync="this:drop" hx-swap="innerMorph"` : ""}}>
                 {{_R(request.page)}}
             </div>
         </div>
@@ -205,7 +205,7 @@
 {% } else { %}
 <title>{{configuration.getName()}} {{auth.isAdmin && request.page === "status" ? "admin" : request.page}}</title>
 {{_R("nav-status")}}
-<div id="panel" hx-swap-oob="true">
+<div id="panel" hx-swap-oob="innerMorph">
     <div id="u-selection">
         {{_R("selection")}}
     </div>
