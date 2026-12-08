@@ -58,23 +58,9 @@ if (request.env.REQUEST_METHOD === "DELETE") {
     return;
 }
 const selected = substr(request.env.QUERY_STRING, 2);
-const aselected = replace(selected, ":", "-");
-const blockedmacs = {};
-const user = split(uciMesh.get("aredn", "@lqm[0]", "user_blocks"), ",");
-for (let i = 0; i < length(user); i++) {
-    blockedmacs[uc(user[i])] = true;
-}
 const lqmInfo = lqm.get();
 const tracker = lqmInfo.trackers[selected];
-let neighbor = null;
-if (tracker) {
-    if (blockedmacs[uc(tracker.mac)]) {
-        tracker.user_blocks = true;
-    }
-    neighbor = { name: tracker.hostname || `|${tracker.ip}`, n: tracker, l: null };
-}
-const showblock = auth.isAdmin && neighbor?.n?.type == "RF";
-const band = hardware.getRadioCount() > 1 ? tracker?.band : null;
+const showblock = auth.isAdmin && tracker?.type == "RF";
 %}
 <div class="dialog">
     {% if (tracker && tracker.type === "DtD" && tracker.distance < 100) { %}
@@ -82,42 +68,8 @@ const band = hardware.getRadioCount() > 1 ? tracker?.band : null;
     {% } else { %}
     {{_R("dialog-header", "Neighborhood Node")}}
     {% } %}
-    <div>
-        {% if (showblock) { %}
-        {{_H("Provides more detailed information about the state of a link from this node to another. The current blocked
-        state is show in the top/right corner. This can be changed to <b>user block</b> to stop this node connecting.")}}
-        {% } else { %}
-        {{_H("Provides more detailed information about the state of a link from this node to another.")}}
-        {% } %}
-        {%
-        if (neighbor) {
-            const n = neighbor.n;
-        %}
-        <div class="neighbor" hx-ws:connect="ws://{{replace(request.headers.host, /:.*$/, "")}}:81/nd?mac={{selected}}">
-            <div class="o">
-                {% if (n.hostname || n.ip) { %}
-                <div><a href="{{n.hostname ? `http://${n.hostname}.local.mesh` : n.ip}}" target="_blank">{{n.hostname || n.ip}}</a></div>
-                {% } else { %}
-                <div>{{n.mac}}</div>
-                {% } %}
-                {% if (showblock) { %}
-                <select name="{{n.mac}}" hx-put={{request.env.REQUEST_URI}} hx-swap="none">
-                    <option value="available" {{n.user_blocks ? "" : "selected"}}>unblocked</option>
-                    <option value="user" {{n.user_blocks ? "selected" : ""}}>user block</option>
-                </select>
-                {% } %}
-            </div>
-            <div id="u-neighbor-device-stats-{{aselected}}">
-            {{_R("neighbor-device-stats", selected)}}
-            </div>
-            <div id="u-neighbor-chart-{{aselected}}">
-            {{_R("neighbor-chart", selected)}}
-            </div>
-            <div id="u-neighbor-map-{{aselected}}">
-            {{_R("neighbor-map", { lat: n.lat, lon: n.lon })}}
-            </div>
-        </div>
-        {% } %}
+    <div hx-ws:connect="ws://{{replace(request.headers.host, /:.*$/, "")}}:81/nd?mac={{selected}}" hx-get="u-neighbor-device?m={{selected}}" hx-trigger="focus from:window, visibilitychange[document.visibilityState === 'visible'] from:document" hx-sync="this:drop" hx-swap="innerMorph">
+    {{_R("neighbor-device")}}
     </div>
     {{_R("dialog-footer", showblock ? "" : "nocancel")}}
     <script>
