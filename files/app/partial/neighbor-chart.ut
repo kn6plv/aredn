@@ -52,7 +52,7 @@ if (fs.access(snr)) {
             const l = length(s);
             const c = l / 90;
             for (let i = 0; i < 90; i++) {
-                s[i] = s[int(i * c)];
+                s[i] = s[int((i + 1) * c) - 1];
             }
             splice(s, 90);
         }
