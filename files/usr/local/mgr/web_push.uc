@@ -404,7 +404,8 @@ function setup()
             contenthashes[target] = hash;
             send(to ?? "/", sprintf("%J", {
                 target: target,
-                content: content
+                content: content,
+                swap: "innerMorph"
             }));
         }
     };
