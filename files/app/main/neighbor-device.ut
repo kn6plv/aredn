@@ -68,8 +68,10 @@ const showblock = auth.isAdmin && tracker?.type == "RF";
     {% } else { %}
     {{_R("dialog-header", "Neighborhood Node")}}
     {% } %}
-    <div hx-ws:connect="ws://{{replace(request.headers.host, /:.*$/, "")}}:81/nd?mac={{selected}}" hx-get="u-neighbor-device?m={{selected}}" hx-trigger="focus from:window, visibilitychange[document.visibilityState === 'visible'] from:document" hx-sync="this:drop" hx-swap="innerMorph">
-    {{_R("neighbor-device")}}
+    <div hx-ws:connect="ws://{{replace(request.headers.host, /:.*$/, "")}}:81/nd?mac={{selected}}">
+        <div hx-get="u-neighbor-device?m={{selected}}" hx-trigger="focus from:window, visibilitychange[document.visibilityState === 'visible'] from:document" hx-sync="this:drop" hx-swap="innerMorph">
+        {{_R("neighbor-device")}}
+        </div>
     </div>
     {{_R("dialog-footer", showblock ? "" : "nocancel")}}
     <script>
